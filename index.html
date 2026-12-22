@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="IX DoorView">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="ix-dict.js"></script><script src="ix-lang.js"></script>
 <title>IX DoorView – iX AI Software</title>
 <style>
 :root{--acc:#2fd3f3;--acc2:#2fd3f355;--accr:47,211,243;--txt:#f5f7fa;--dim:rgba(235,240,245,.62);--line:rgba(255,255,255,.18)}
@@ -134,6 +135,7 @@ input[type=color]{width:44px;height:30px;border:1px solid rgba(255,255,255,.3);b
   <h1>IX DoorView</h1>
   <h2>iX AI Software</h2>
   <button class="btn acc go" id="startBtn">▶ Dotknij, aby rozpocząć</button>
+  <div data-ix-lang style="margin-top:18px"></div>
   <div class="ver">v3.1 · iX AI Software</div>
 </div>
 
@@ -1603,7 +1605,7 @@ function renderTab(){
     rSel('fit','Dopasowanie',[['fit','Zachowaj proporcje'],['stretch','Rozciągnij']]),rRange('fscale','Skala kadru',50,120,1,'%'),rRange('fxo','Przesunięcie X',-25,25,.5,'%'),rRange('fyo','Przesunięcie Y',-25,25,.5,'%'),
     rRange('bright','Jasność',10,150,1,'%'),rRange('idle','Podświetlenie w spoczynku',0,40,1,'%'),rRange('rscale','Jakość renderu',1,2,.25,'×'),rTog('smooth','Wygładzanie')),
    sec('Wzorce testowe'),card(rSel('pattern','Wzorzec',[['none','Brak'],['grid','Siatka (ostrość)'],['white','Biel'],['cross','Krzyż'],['circle','Okrąg (proporcje)'],['bars','Pasy kolorów']])),
-   sec('Wygląd i system'),card(h('div',{class:'row'},h('label',{},'Kolor akcentu'),(()=>{const i=h('input',{type:'color'});i.value=st.accent;i.addEventListener('input',()=>setV('accent',i.value));return i;})()),
+   sec('Wygląd i system'),card(h('div',{class:'row'},h('label',{},'Język'),h('span',{'data-ix-lang':''})),h('div',{class:'row'},h('label',{},'Kolor akcentu'),(()=>{const i=h('input',{type:'color'});i.value=st.accent;i.addEventListener('input',()=>setV('accent',i.value));return i;})()),
     rSel('orient','Blokada orientacji',[['landscape','Poziomo'],['portrait','Pionowo'],['none','Brak']],goFull),rSel('panelSide','Strona panelu',[['right','Prawa'],['left','Lewa']]),
     h('div',{class:'grid2',style:'padding:8px 0'},btn('⛶ Pełny ekran',goFull,'sm'),btn('☀ Wake Lock',()=>{wake();toast(wakeL?'Ekran nie zgaśnie':'Wake Lock: sprawdź HTTPS / iPadOS 16.4+');},'sm'))),
    note(`Ekran ${innerWidth}×${innerHeight} · DPR ${(window.devicePixelRatio||1).toFixed(2)} · płótno ${LW}×${LH} · Wake Lock: ${wakeL?'aktywny':'nieaktywny'}`));
@@ -2125,7 +2127,7 @@ function signEditor(o){const d=signDef(o);const ti=h('input',{type:'text',value:
  const sel=(key,opts,label)=>{const s=h('select');opts.forEach(([k,v])=>{const op=h('option',{value:k},v);if(k===d[key])op.selected=true;s.appendChild(op);});s.onchange=()=>{d[key]=s.value;dirty();};return h('div',{class:'row'},h('label',{},label),s);};
  const colr=(key,label,def)=>{const i=h('input',{type:'color'});i.value=d[key]||def;i.oninput=()=>{d[key]=i.value;dirty();};return h('div',{class:'row'},h('label',{},label),i);};
  const au=h('span',{class:'v'},d.auto?d.auto+' s':'nigdy');const as=mkSlider(d.auto||0,0,120,5,v=>{d.auto=v;au.textContent=v?v+' s':'nigdy';dirty();});
- const pr=h('div',{class:'grid3',style:'padding:8px 0'});SIGN_PRESETS.forEach(([n,v])=>pr.appendChild(btn(n,()=>{Object.assign(d,v);dirty();refreshMapList();},'sm')));
+ const pr=h('div',{class:'grid3',style:'padding:8px 0'});SIGN_PRESETS.forEach(([n,v])=>pr.appendChild(btn(n,()=>{Object.assign(d,v,{text:IXLANG.t(v.text)});dirty();refreshMapList();},'sm')));
  return [h('div',{class:'row'},h('label',{},'Szablony')),pr,h('div',{class:'row'},h('label',{},'Napis'),ti),sel('font',SIGN_FONTS,'Czcionka'),sel('style',SIGN_STYLES,'Wygląd'),sel('anim',SIGN_ANIMS,'Animacja'),
   sel('frameShape',SIGN_FRAMES,'Ramka'),sel('icon',SIGN_ICONS,'Ikona'),colr('color','Kolor neonu','#ff3da8'),colr('iconColor','Kolor ikony',d.color||'#ff3da8'),
   h('div',{class:'row col'},h('div',{class:'top'},h('label',{},'Wyłącz automatycznie po'),au),as),h('div',{class:'row'},btn('💡 Włącz / wyłącz teraz',()=>cmd('sign',o.id),'acc sm'))];}
